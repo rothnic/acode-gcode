@@ -9,10 +9,27 @@ G-code blocks. Macros, expressions, bare axis flags, and controller-specific
 commands are accepted. The plugin is an editor aid. It does not execute code
 or validate machine safety.
 
-![Acode showing highlighted G-code, an underline beneath X1.2.3, and a warning in the gutter](https://raw.githubusercontent.com/rothnic/acode-gcode/main/docs/acode-gcode-android.png)
+## Notation examples
 
-Acode 1.13.12 on an Android 13 emulator. Changing the malformed value
-`X1.2.3` to `X1.2` clears the inline and gutter warnings.
+![Acode showing commands, signed numbers, comments, expressions, text arguments, and four syntax warnings](https://raw.githubusercontent.com/rothnic/acode-gcode/main/docs/acode-gcode-notation.png)
+
+Captured in Acode 1.13.12 on an Android 13 emulator. Open the
+[example file](https://github.com/rothnic/acode-gcode/blob/main/docs/editor-examples.gcode)
+in Acode to try the same cases. The file mixes CNC and 3D printer syntax and
+contains deliberate errors for editor testing.
+
+| Case | In the example file |
+| --- | --- |
+| Commands, addresses, and numbers | `O1200`, `N10 G90`, `T2 M6`, and compact `g1x-.5Y+2.Z0.25` |
+| Block markers and comments | `%`, `/1`, `*47`, `(absolute mode)`, and `; Editor sample only.` |
+| Variables, expressions, and strings | `#1`, `#<offset>`, `[#1 * 2]`, and `"Print profile"` |
+| Messages and filenames | `M117 Pass 1 (preview)`, `M30 PART.GCO`, and the other supported text commands |
+| Tolerated dialect syntax | Bare axes in `G28 X Y` and named parameters in `SET_PIN PIN=fan VALUE=1` |
+| Live syntax warnings | `X1.2.3`, `X-`, an unclosed `(`, and a stray `)` |
+
+The editor highlights program markers and checksum fields. It checks numbers
+and parentheses in plain blocks. Macro evaluation and checksum verification
+are outside the lint rules.
 
 ## Install
 

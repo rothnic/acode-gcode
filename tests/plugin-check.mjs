@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const zip = process.argv[2] ?? "dist/acode-gcode.zip";
@@ -76,6 +77,16 @@ assert.deepEqual(check("G1 X- Y0\n)"), [
   [9, 10, "Unexpected closing parenthesis"],
 ]);
 assert.equal(check("G1 X..\n".repeat(150)).length, 100);
+
+const examples = readFileSync(new URL("../docs/editor-examples.gcode", import.meta.url), "utf8")
+  .replaceAll("\r\n", "\n");
+const exampleWarnings = check(examples).map(([from, to, message]) => [examples.slice(from, to), message]);
+assert.deepEqual(exampleWarnings, [
+  ["1.2.3", "Malformed number"],
+  ["-", "Malformed number"],
+  ["(", "Unclosed comment"],
+  [")", "Unexpected closing parenthesis"],
+]);
 
 unmount();
 assert.equal(registration, undefined);
