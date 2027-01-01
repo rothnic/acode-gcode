@@ -84,6 +84,7 @@
   const { StreamLanguage } = acode.require("@codemirror/language");
   const { linter, lintGutter } = acode.require("@codemirror/lint");
   const { Compartment } = acode.require("@codemirror/state");
+  const { EditorView } = acode.require("@codemirror/view");
   const scope = new Compartment();
   const language = StreamLanguage.define({
     name: mode,
@@ -92,12 +93,17 @@
     token: tokenize,
   });
   const liveLint = linter((view) => lint(view.state.doc));
+  // ponytail: scope the DOM rule to G-code until Acode supports a per-language Canvas opt-out.
+  const hideColorChips = EditorView.theme({
+    ".cm-color-chip[data-color-source=regex]": { display: "none !important" },
+  });
 
   acode.setPluginInit(id, () => {
     languages.register(mode, extensions, "G-code", () => scope.of([
       language,
       liveLint,
       settings.value.lintGutter === false ? [] : lintGutter(),
+      hideColorChips,
     ]));
   });
   acode.setPluginUnmount(id, () => {

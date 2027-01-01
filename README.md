@@ -45,6 +45,11 @@ Extract the Actions download to get the inner `acode-gcode.zip`. Reopen
 any tabs that were already open at installation to apply automatic language
 detection.
 
+Acode's Color Preview can mistake macro variables such as `#149` for hex
+colors. The plugin hides those swatches in G-code tabs with the default DOM
+renderer. With the experimental Canvas renderer, turn off **Color Preview**
+in **Settings → Editor Settings** to hide them.
+
 ## Verify on Android
 
 1. Open a file named `sample.gcode` containing the lines below. Confirm
