@@ -1,6 +1,3 @@
-(() => {
-  "use strict";
-
   const id = "com.rothnic.acode.gcode";
   const mode = "rothnic-gcode";
   const extensions = ["gcode", "nc", "ngc", "tap"];
@@ -11,8 +8,11 @@
 
   function tokenize(stream, state) {
     if (stream.sol()) {
+      state.operandAt = -1;
       state.text = Boolean(stream.match(textCommand));
       if (state.text) return "keyword";
+      state.text = Boolean(stream.match(/^[ \t]*(?:N\d+[ \t]*)?(?:DPRNT|BPRNT)(?=[ \t]*\[)/i));
+      if (state.text) return "variableName.function";
     }
     if (state.text) {
       stream.skipToEnd();
@@ -21,9 +21,26 @@
     if (stream.eatSpace()) return null;
     if (stream.match(/^;.*/) || stream.match(/^\([^)]*(?:\)|$)/)) return "comment";
     if (stream.match(/^"[^"]*(?:"|$)/)) return "string";
-    if (stream.match(/^#(?:\d+|<[^>]*>)/)) return "variableName";
+    if (stream.match(/^#(?:\d+|<[^>]*>|(?=\[))/)) return "variableName";
+    const macroBoundary = !/[A-Z_]/i.test(stream.string[stream.pos - 1] || "");
+    if (macroBoundary && stream.match(/^(?:GOTO|IF|THEN|WHILE|DO|END|ELSE|ENDIF|ENDWHILE)(?![A-Z_])/i)) {
+      return "controlKeyword";
+    }
+    const comparison = macroBoundary && stream.match(/^(?:EQ|NE|LT|GT|LE|GE|AND|OR|XOR)/i, false);
+    if (comparison) {
+      const end = stream.pos + comparison[0].length;
+      const operand = stream.string.slice(end).trimStart();
+      if (/^[#+\-.\d\[]/.test(operand) || macroMath.test(operand)) {
+        stream.pos = state.operandAt = end;
+        return "operatorKeyword";
+      }
+    }
+    if (((macroBoundary || state.operandAt === stream.pos) && stream.match(macroMath)) ||
+        (macroBoundary && stream.match(/^(?:POPEN|PCLOS)(?![A-Z_])/i))) {
+      return "variableName.function";
+    }
     if (stream.match(/^[GMOT](?=[ \t]*[+-]?[\d.])/i)) return "keyword";
-    if (stream.match(/^[A-Z](?=[ \t]*[+-]?[\d.])/i)) return "propertyName";
+    if (stream.match(/^[A-Z](?=[ \t]*[+-]?(?:[\d.]|#|\[))/i)) return "propertyName";
     if (stream.match(/^[+-]?(?:\d+\.?\d*|\.\d+)/)) return "number";
     if (stream.match(/^(?:%|\/|\*|[\[\]=])/)) return "operator";
     stream.next();
@@ -105,8 +122,10 @@
       settings.value.lintGutter === false ? [] : lintGutter(),
       hideColorChips,
     ]));
+    acode.registerFormatter(id, extensions, formatActiveFile, "G-code Spacing");
   });
   acode.setPluginUnmount(id, () => {
+    acode.unregisterFormatter(id);
     languages.unregister(mode);
     for (const file of editorManager.files) {
       if (file.currentMode === mode) file.setMode(undefined, { recommend: false });
@@ -115,4 +134,3 @@
       if (editor && scope.get(editor.state)) editor.dispatch({ effects: scope.reconfigure([]) });
     }
   });
-})();
