@@ -31,6 +31,11 @@ The editor highlights program markers and checksum fields. It checks numbers
 and parentheses in plain blocks. Macro evaluation and checksum verification
 are outside the lint rules.
 
+Macro highlighting follows the token categories in the BSD-licensed
+[G-Code Companion grammar](https://github.com/Olevenbaum/GCode-Companion/blob/main/assets/gcode.tmLanguage.json).
+Control flow, comparisons, math functions, variables, and addresses use
+Acode's CodeMirror theme colors.
+
 ## Install
 
 Requires Acode **1.13.12** (build **1034**) or newer. Download
@@ -49,6 +54,30 @@ Acode's Color Preview can mistake macro variables such as `#149` for hex
 colors. The plugin hides those swatches in G-code tabs with the default DOM
 renderer. With the experimental Canvas renderer, turn off **Color Preview**
 in **Settings → Editor Settings** to hide them.
+
+## Format G-code
+
+Open **Format Code** from Acode's command palette with a G-code file active.
+Choose **G-code Spacing** when prompted. You can also select it under
+**Settings → Formatter → G-code**. Acode can run the selected formatter on
+save if you enable **Format on Save** in **Editor Settings**.
+
+Like [CIMCO's Insert Spaces](https://docs.cimco.com/en/docs/edit/2025/program-tabs/nc-functions/insert-remove/),
+this formatter adds missing spaces at recognized boundaries and preserves
+existing whitespace. Supported examples include:
+
+| Before | After |
+| --- | --- |
+| `N10G1X-.50Y+2. F0600` | `N10 G1 X-.50 Y+2. F0600` |
+| `#131=#[#18]+#[#18+3](X)` | `#131 = #[#18]+#[#18+3](X)` |
+| `IF[#5EQ0]GOTO155` | `IF [#5EQ0] GOTO155` |
+| `G65P9526X0B#30S[#14]` | `G65 P9526 X0 B#30 S[#14]` |
+
+It handles plain numeric G0–G3 moves, numeric-program G65 calls, simple
+macro assignments, and bracketed IF…GOTO statements. It preserves values,
+case, order, comments, and expression contents. It leaves DPRNT output,
+checksummed lines, ambiguous compact E words, and lines over 79 ASCII
+characters as written.
 
 ## Verify on Android
 

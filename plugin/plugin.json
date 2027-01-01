@@ -1,7 +1,7 @@
 {
   "id": "com.rothnic.acode.gcode",
   "name": "G-code",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "main": "main.js",
   "minVersionCode": 1034,
   "icon": "icon.png",

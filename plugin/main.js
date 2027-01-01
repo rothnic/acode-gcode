@@ -1,6 +1,3 @@
-(() => {
-  "use strict";
-
   const id = "com.rothnic.acode.gcode";
   const mode = "rothnic-gcode";
   const extensions = ["gcode", "nc", "ngc", "tap"];
@@ -21,9 +18,19 @@
     if (stream.eatSpace()) return null;
     if (stream.match(/^;.*/) || stream.match(/^\([^)]*(?:\)|$)/)) return "comment";
     if (stream.match(/^"[^"]*(?:"|$)/)) return "string";
-    if (stream.match(/^#(?:\d+|<[^>]*>)/)) return "variableName";
+    if (stream.match(/^#(?:\d+|<[^>]*>|(?=\[))/)) return "variableName";
+    const macroBoundary = !/[A-Z_]/i.test(stream.string[stream.pos - 1] || "");
+    if (macroBoundary && stream.match(/^(?:GOTO|IF|THEN|WHILE|DO|END|ELSE|ENDIF|ENDWHILE)(?![A-Z_])/i)) {
+      return "controlKeyword";
+    }
+    if (macroBoundary && stream.match(/^(?:EQ|NE|LT|GT|LE|GE|AND|OR|XOR)(?=[ \t]*[#+\-.\d\[])/i)) {
+      return "operatorKeyword";
+    }
+    if (macroBoundary && (stream.match(macroMath) || stream.match(/^(?:DPRNT|BPRNT|POPEN|PCLOS)(?![A-Z_])/i))) {
+      return "variableName.function";
+    }
     if (stream.match(/^[GMOT](?=[ \t]*[+-]?[\d.])/i)) return "keyword";
-    if (stream.match(/^[A-Z](?=[ \t]*[+-]?[\d.])/i)) return "propertyName";
+    if (stream.match(/^[A-Z](?=[ \t]*[+-]?(?:[\d.]|#|\[))/i)) return "propertyName";
     if (stream.match(/^[+-]?(?:\d+\.?\d*|\.\d+)/)) return "number";
     if (stream.match(/^(?:%|\/|\*|[\[\]=])/)) return "operator";
     stream.next();
@@ -105,8 +112,10 @@
       settings.value.lintGutter === false ? [] : lintGutter(),
       hideColorChips,
     ]));
+    acode.registerFormatter(id, extensions, formatActiveFile, "G-code Spacing");
   });
   acode.setPluginUnmount(id, () => {
+    acode.unregisterFormatter(id);
     languages.unregister(mode);
     for (const file of editorManager.files) {
       if (file.currentMode === mode) file.setMode(undefined, { recommend: false });
@@ -115,4 +124,3 @@
       if (editor && scope.get(editor.state)) editor.dispatch({ effects: scope.reconfigure([]) });
     }
   });
-})();
