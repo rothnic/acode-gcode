@@ -9,6 +9,41 @@ G-code blocks. Macros, expressions, bare axis flags, and controller-specific
 commands are accepted. The plugin is an editor aid. It does not execute code
 or validate machine safety.
 
+## Install or update
+
+**[Download the latest Acode plugin ZIP](https://github.com/rothnic/acode-gcode/releases/latest/download/acode-gcode.zip)**
+
+Requires Acode **1.13.12** (build **1034**) or newer. Copy this URL for
+Acode's **Remote** installer:
+
+```text
+https://github.com/rothnic/acode-gcode/releases/latest/download/acode-gcode.zip
+```
+
+### First-time install
+
+1. In Acode, open **Settings → Plugins**, then tap **+ → Remote**.
+2. Paste the URL above into **Enter plugin source** and confirm.
+3. Check that **G-code** appears under **Installed**. Reopen any G-code tabs
+   that were already open to apply highlighting.
+
+To install from a file instead, download the ZIP above and select it under
+**Settings → Plugins → + → Local**. Leave the ZIP intact.
+
+### Update an existing install
+
+Until G-code is listed in the Acode Plugin Registry, install updates from
+GitHub. The same URL always points to the latest release ZIP.
+
+1. Repeat **Settings → Plugins → + → Remote** with the same URL. If you
+   prefer **Local**, download a fresh copy of the ZIP before selecting it.
+2. Under **Installed**, check that the **G-code** version matches the
+   [latest GitHub release](https://github.com/rothnic/acode-gcode/releases/latest).
+   Reopen any open G-code tabs and select **G-code Spacing** again if prompted.
+
+See [Acode's plugin installation guide](https://docs.acode.app/docs/getting-started/intro)
+for more about Remote and Local installs.
+
 ## Notation examples
 
 ![Acode showing commands, signed numbers, comments, expressions, text arguments, and four syntax warnings](https://raw.githubusercontent.com/rothnic/acode-gcode/main/docs/acode-gcode-notation.png)
@@ -35,20 +70,6 @@ Macro highlighting follows the token categories in the BSD-licensed
 [G-Code Companion grammar](https://github.com/Olevenbaum/GCode-Companion/blob/main/assets/gcode.tmLanguage.json).
 Control flow, comparisons, math functions, variables, and addresses use
 Acode's CodeMirror theme colors.
-
-## Install
-
-Requires Acode **1.13.12** (build **1034**) or newer. Download
-`acode-gcode.zip` from [GitHub Releases](https://github.com/rothnic/acode-gcode/releases),
-then select it in Acode under **Settings → Plugins → + → Local**.
-For **Remote** installation, use the
-[direct ZIP URL](https://github.com/rothnic/acode-gcode/releases/latest/download/acode-gcode.zip).
-
-Development builds are available from
-[Package Acode plugin](https://github.com/rothnic/acode-gcode/actions/workflows/package.yml?query=branch%3Amain).
-Extract the Actions download to get the inner `acode-gcode.zip`. Reopen
-any tabs that were already open at installation to apply automatic language
-detection.
 
 Acode's Color Preview can mistake macro variables such as `#149` for hex
 colors. The plugin hides those swatches in G-code tabs with the default DOM
@@ -98,6 +119,10 @@ G1 X1.2 Y0 F600 ; example block
 ```
 
 ## Develop
+
+Development builds are available from
+[Package Acode plugin](https://github.com/rothnic/acode-gcode/actions/workflows/package.yml?query=branch%3Amain).
+Extract the Actions download to get the inner `acode-gcode.zip`.
 
 Build and check the installable ZIP with `zip`, `unzip`, and Node.js.
 
