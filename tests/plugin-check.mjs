@@ -12,6 +12,11 @@ const manifest = JSON.parse(unzip("-p", zip, "plugin.json"));
 assert.equal(manifest.minVersionCode, 1034);
 assert.equal(manifest.icon, "icon.png");
 
+const releaseTag = process.env.ACODE_RELEASE_TAG;
+if (releaseTag) {
+  assert.equal(releaseTag.replace(/^v/, ""), manifest.version, "Release tag must match plugin.json version");
+}
+
 let init, unmount, registration;
 const languages = {
   register: (...args) => { registration = args; },
