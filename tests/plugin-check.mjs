@@ -30,6 +30,7 @@ const modules = {
   settings: { value: { lintGutter: true } },
   "@codemirror/language": { StreamLanguage: { define: (spec) => spec } },
   "@codemirror/lint": { linter: (source) => source, lintGutter: () => "gutter" },
+  "@codemirror/view": { EditorView: { theme: (spec) => spec } },
   "@codemirror/state": {
     Compartment: class {
       of(extension) { return extension; }
@@ -58,7 +59,8 @@ init();
 const [, extensions, caption, load] = registration;
 assert.deepEqual([...extensions], ["gcode", "nc", "ngc", "tap"]);
 assert.equal(caption, "G-code");
-const [language, lint, gutter] = load();
+const [language, lint, gutter, colorTheme] = load();
+assert.equal(colorTheme[".cm-color-chip[data-color-source=regex]"].display, "none !important");
 assert.equal(language.languageData.commentTokens.line, ";");
 assert.equal(gutter, "gutter");
 modules.settings.value.lintGutter = false;
@@ -73,6 +75,7 @@ assert.deepEqual(check("N1G1X-.5Y+2. F500*33 ; comment\nG28 X Y\n%"), []);
 assert.deepEqual(check("G1 X1.2 Y0\nG1 X[1.2 + #3] (macro)\nG1 X#<named>"), []);
 assert.deepEqual(check("M117 X1..2 (display\nM23 part.2.gcode\nSET_PIN PIN=fan VALUE=1"), []);
 assert.deepEqual(check("M30 PART.GCO\nM33 PART.GCO"), []);
+assert.deepEqual(check("#149=#0\n#149=10"), []);
 assert.deepEqual(check("G1 X1.2 ; ignore X.. )\nG1 X1..2\nG1 X0 (test"), [
   [27, 31, "Malformed number"],
   [38, 39, "Unclosed comment"],
