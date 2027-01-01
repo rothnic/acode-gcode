@@ -93,10 +93,13 @@ lint extension together, with a lint gutter when enabled in Acode's settings.
 
 ## Publish a GitHub release
 
-Set the version in `plugin/plugin.json` and publish a GitHub release with a
-matching tag, such as `v0.1.0` for version `0.1.0`. Actions builds and checks
+Set the version in `plugin/plugin.json` and publish a GitHub release from
+`main` with a matching tag, such as `v0.1.0` for version `0.1.0`. Actions builds and checks
 the tagged source, then attaches `acode-gcode.zip` to the release. The ZIP has
 `plugin.json` and `main.js` at its root for Acode's installer.
+
+If a failed upload leaves an empty asset, remove the empty asset before
+rerunning the failed attachment job.
 
 For an Acode Plugin Store listing, submit that same ZIP through
 [Acode's publishing page](https://acode.app/publish).
