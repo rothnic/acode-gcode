@@ -1,0 +1,29 @@
+rules:
+  closed-root:
+    ./*: exists:0
+    ./*/: exists:0
+structure:
+  ./: $closed-root
+  AGENTS.md: exists:1
+  README.md: exists:1
+  .gitignore: exists:1
+  .github/: exists:1
+  ./**/:
+    ./: limit_children:12
+    .{js,mjs,md,sh}: max_lines:200
+  plugin/:
+    ./: exists:1
+    .{js,json}: kebab-case
+    main.js: exists:1
+    plugin.json: exists:1
+  scripts/:
+    ./: exists:1
+    .sh: kebab-case
+  tests/:
+    ./: exists:1
+    .mjs: kebab-case
+exclude:
+  - ".git"
+  - ".git/**"
+  - "dist/**"
+  - "dist/"
