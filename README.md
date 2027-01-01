@@ -33,14 +33,17 @@ are outside the lint rules.
 
 ## Install
 
-Requires Acode **1.13.12** (build **1034**) or newer. Open the latest
-successful [Package Acode plugin build on main](https://github.com/rothnic/acode-gcode/actions/workflows/package.yml?query=branch%3Amain)
-and download the **acode-gcode-plugin** artifact. Extract it to get
-`acode-gcode.zip`.
+Requires Acode **1.13.12** (build **1034**) or newer. Download
+`acode-gcode.zip` from [GitHub Releases](https://github.com/rothnic/acode-gcode/releases),
+then select it in Acode under **Settings → Plugins → + → Local**.
+For **Remote** installation, use the
+[direct ZIP URL](https://github.com/rothnic/acode-gcode/releases/latest/download/acode-gcode.zip).
 
-In Acode, go to **Settings → Plugins → + → Local** and select
-`acode-gcode.zip`. Open a supported file. Reopen any tabs that were already
-open at installation to apply automatic language detection.
+Development builds are available from
+[Package Acode plugin](https://github.com/rothnic/acode-gcode/actions/workflows/package.yml?query=branch%3Amain).
+Extract the Actions download to get the inner `acode-gcode.zip`. Reopen
+any tabs that were already open at installation to apply automatic language
+detection.
 
 ## Verify on Android
 
@@ -87,3 +90,16 @@ git config --worktree core.hooksPath "$(git rev-parse --absolute-git-dir)/hooks"
 The plugin uses Acode's [language registration API](https://docs.acode.app/docs/utilities/ace-modes)
 and host CodeMirror packages. The mode loader supplies the language and
 lint extension together, with a lint gutter when enabled in Acode's settings.
+
+## Publish a GitHub release
+
+Set the version in `plugin/plugin.json` and publish a GitHub release from
+`main` with a matching tag, such as `v0.1.0` for version `0.1.0`. Actions builds and checks
+the tagged source, then attaches `acode-gcode.zip` to the release. The ZIP has
+`plugin.json` and `main.js` at its root for Acode's installer.
+
+If a failed upload leaves an empty asset, remove the empty asset before
+rerunning the failed attachment job.
+
+For an Acode Plugin Store listing, submit that same ZIP through
+[Acode's publishing page](https://acode.app/publish).
