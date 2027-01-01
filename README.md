@@ -9,11 +9,16 @@ G-code blocks. Macros, expressions, bare axis flags, and controller-specific
 commands are accepted. The plugin is an editor aid. It does not execute code
 or validate machine safety.
 
+![Acode showing highlighted G-code, an underline beneath X1.2.3, and a warning in the gutter](https://raw.githubusercontent.com/rothnic/acode-gcode/main/docs/acode-gcode-android.png)
+
+Acode 1.13.12 on an Android 13 emulator. Changing the malformed value
+`X1.2.3` to `X1.2` clears the inline and gutter warnings.
+
 ## Install
 
-Requires Acode **1.13.12** (build **1034**) or newer. On the GitHub pull
-request, open the **Package Acode plugin** workflow run and download the
-**acode-gcode-plugin** artifact. Extract the outer GitHub artifact to get
+Requires Acode **1.13.12** (build **1034**) or newer. Open the latest
+successful [Package Acode plugin build on main](https://github.com/rothnic/acode-gcode/actions/workflows/package.yml?query=branch%3Amain)
+and download the **acode-gcode-plugin** artifact. Extract it to get
 `acode-gcode.zip`.
 
 In Acode, go to **Settings → Plugins → + → Local** and select

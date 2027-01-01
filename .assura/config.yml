@@ -8,6 +8,7 @@ structure:
   README.md: exists:1
   .gitignore: exists:1
   .github/: exists:1
+  docs/: exists:1
   ./**/:
     ./: limit_children:12
     .{js,mjs,md,sh}: max_lines:200
