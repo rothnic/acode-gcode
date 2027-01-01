@@ -58,8 +58,10 @@ contains deliberate errors for editor testing.
 | Commands, addresses, and numbers | `O1200`, `N10 G90`, `T2 M6`, and compact `g1x-.5Y+2.Z0.25` |
 | Block markers and comments | `%`, `/1`, `*47`, `(absolute mode)`, and `; Editor sample only.` |
 | Variables, expressions, and strings | `#1`, `#<offset>`, `[#1 * 2]`, and `"Print profile"` |
-| Macro B | `#149=FIX[ABS[#1]]`, `IF[ABS[#149]GEABS[#1]]GOTO80`, `G65P9526X0B#149S[#1]`, and `DPRNT[VALUE*#149[44]]` |
-| Messages and filenames | `M117 Pass 1 (preview)`, `M30 PART.GCO`, and the other supported text commands |
+| Macro variables and functions | `#149=FIX[ABS[#1]]` and indirect lookup in `#2=#[#1+3]` |
+| Macro flow and conditions | `IF[ABS[#149]GEABS[#1]]GOTO80`, an `IF…THEN` with `OR`, and `WHILE…DO1…END1` |
+| Macro calls and output | `G65P9526X0B#149S[#1]` and `POPEN`, `DPRNT[END1*#149[44]]`, `BPRNT`, `PCLOS` |
+| Messages and filenames | `M0 Insert tool`, `M23 PART.GCO`, and `M117 Pass 1 (preview)` |
 | Tolerated dialect syntax | Bare axes in `G28 X Y` and named parameters in `SET_PIN PIN=fan VALUE=1` |
 | Live syntax warnings | `X1.2.3`, `X-`, an unclosed `(`, and a stray `)` |
 
@@ -154,16 +156,16 @@ lint extension together, with a lint gutter when enabled in Acode's settings.
 ### Refresh the notation screenshot
 
 When highlighting or visible warnings change, install the candidate ZIP in
-Acode, open `docs/editor-examples.gcode`, and enable the lint gutter. Capture
-the open example on an Android device or emulator with `adb`:
+Acode, open `docs/editor-examples.gcode`, and enable the lint gutter. Dismiss
+the Android text-selection menu and keyboard before capturing with `adb`:
 
 ```sh
 adb exec-out screencap -p > docs/acode-gcode-notation.png
 ```
 
-Check that the examples and four warning markers are visible before committing
-the screenshot. The release workflow checks and uploads the ZIP. Refresh the
-README screenshot alongside changes to the example or its rendering.
+Inspect the saved PNG to confirm the examples and four warning markers are
+visible before committing. The release workflow checks and uploads the ZIP.
+Refresh the README screenshot alongside changes to the example or its rendering.
 
 ## Publish a GitHub release
 
