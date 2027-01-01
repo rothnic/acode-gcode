@@ -17,6 +17,13 @@ G1 X[#<offset>]
 M550 P"Print profile"
 SET_PIN PIN=fan VALUE=1
 
+; Macro B and print output
+#149=FIX[ABS[#1]]
+IF[ABS[#149]GEABS[#1]]GOTO80
+G65P9526X0B#149S[#1]
+DPRNT[VALUE*#149[44]]
+N80 (label)
+
 ; Display messages and filenames
 M0 Insert tool
 M1 Optional stop

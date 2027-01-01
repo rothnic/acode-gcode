@@ -37,7 +37,7 @@ GitHub. The same URL always points to the latest release ZIP.
 
 1. Repeat **Settings → Plugins → + → Remote** with the same URL. If you
    prefer **Local**, download a fresh copy of the ZIP before selecting it.
-2. Under **Installed**, check that the **G-code** version matches the
+2. Under **Installed**, tap **G-code** and check that the version matches the
    [latest GitHub release](https://github.com/rothnic/acode-gcode/releases/latest).
    Reopen any open G-code tabs and select **G-code Spacing** again if prompted.
 
@@ -46,9 +46,9 @@ for more about Remote and Local installs.
 
 ## Notation examples
 
-![Acode showing commands, signed numbers, comments, expressions, text arguments, and four syntax warnings](https://raw.githubusercontent.com/rothnic/acode-gcode/main/docs/acode-gcode-notation.png)
+![Acode showing G-code words, Macro B flow and expressions, print text, and four syntax warnings](https://raw.githubusercontent.com/rothnic/acode-gcode/main/docs/acode-gcode-notation.png)
 
-Captured in Acode 1.13.12 on an Android 13 emulator. Open the
+Captured with G-code for Acode 0.2.0 in Acode 1.13.12 on Android 13. Open the
 [example file](https://github.com/rothnic/acode-gcode/blob/main/docs/editor-examples.gcode)
 in Acode to try the same cases. The file mixes CNC and 3D printer syntax and
 contains deliberate errors for editor testing.
@@ -58,6 +58,7 @@ contains deliberate errors for editor testing.
 | Commands, addresses, and numbers | `O1200`, `N10 G90`, `T2 M6`, and compact `g1x-.5Y+2.Z0.25` |
 | Block markers and comments | `%`, `/1`, `*47`, `(absolute mode)`, and `; Editor sample only.` |
 | Variables, expressions, and strings | `#1`, `#<offset>`, `[#1 * 2]`, and `"Print profile"` |
+| Macro B | `#149=FIX[ABS[#1]]`, `IF[ABS[#149]GEABS[#1]]GOTO80`, `G65P9526X0B#149S[#1]`, and `DPRNT[VALUE*#149[44]]` |
 | Messages and filenames | `M117 Pass 1 (preview)`, `M30 PART.GCO`, and the other supported text commands |
 | Tolerated dialect syntax | Bare axes in `G28 X Y` and named parameters in `SET_PIN PIN=fan VALUE=1` |
 | Live syntax warnings | `X1.2.3`, `X-`, an unclosed `(`, and a stray `)` |
@@ -110,8 +111,8 @@ characters as written.
 3. Repeat with `.nc`, `.ngc`, and `.tap`. In a separate `.txt` file with
    the same invalid input, confirm there is no G-code highlighting or warning.
 4. Disable G-code from **Settings → Plugins → Installed** with a G-code
-   file still open. Return to the editor and check that its G-code formatting
-   and warnings disappear.
+   file still open. Return to the editor and check that its G-code
+   highlighting and warnings disappear.
 
 ```gcode
 G1 X1.2 Y0 F600 ; example block
@@ -149,6 +150,20 @@ git config --worktree core.hooksPath "$(git rev-parse --absolute-git-dir)/hooks"
 The plugin uses Acode's [language registration API](https://docs.acode.app/docs/utilities/ace-modes)
 and host CodeMirror packages. The mode loader supplies the language and
 lint extension together, with a lint gutter when enabled in Acode's settings.
+
+### Refresh the notation screenshot
+
+When highlighting or visible warnings change, install the candidate ZIP in
+Acode, open `docs/editor-examples.gcode`, and enable the lint gutter. Capture
+the open example on an Android device or emulator with `adb`:
+
+```sh
+adb exec-out screencap -p > docs/acode-gcode-notation.png
+```
+
+Check that the examples and four warning markers are visible before committing
+the screenshot. The release workflow checks and uploads the ZIP. Refresh the
+README screenshot alongside changes to the example or its rendering.
 
 ## Publish a GitHub release
 
