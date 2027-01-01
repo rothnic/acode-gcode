@@ -8,8 +8,11 @@
 
   function tokenize(stream, state) {
     if (stream.sol()) {
+      state.operandAt = -1;
       state.text = Boolean(stream.match(textCommand));
       if (state.text) return "keyword";
+      state.text = Boolean(stream.match(/^[ \t]*(?:N\d+[ \t]*)?(?:DPRNT|BPRNT)(?=[ \t]*\[)/i));
+      if (state.text) return "variableName.function";
     }
     if (state.text) {
       stream.skipToEnd();
@@ -23,10 +26,17 @@
     if (macroBoundary && stream.match(/^(?:GOTO|IF|THEN|WHILE|DO|END|ELSE|ENDIF|ENDWHILE)(?![A-Z_])/i)) {
       return "controlKeyword";
     }
-    if (macroBoundary && stream.match(/^(?:EQ|NE|LT|GT|LE|GE|AND|OR|XOR)(?=[ \t]*[#+\-.\d\[])/i)) {
-      return "operatorKeyword";
+    const comparison = macroBoundary && stream.match(/^(?:EQ|NE|LT|GT|LE|GE|AND|OR|XOR)/i, false);
+    if (comparison) {
+      const end = stream.pos + comparison[0].length;
+      const operand = stream.string.slice(end).trimStart();
+      if (/^[#+\-.\d\[]/.test(operand) || macroMath.test(operand)) {
+        stream.pos = state.operandAt = end;
+        return "operatorKeyword";
+      }
     }
-    if (macroBoundary && (stream.match(macroMath) || stream.match(/^(?:DPRNT|BPRNT|POPEN|PCLOS)(?![A-Z_])/i))) {
+    if (((macroBoundary || state.operandAt === stream.pos) && stream.match(macroMath)) ||
+        (macroBoundary && stream.match(/^(?:POPEN|PCLOS)(?![A-Z_])/i))) {
       return "variableName.function";
     }
     if (stream.match(/^[GMOT](?=[ \t]*[+-]?[\d.])/i)) return "keyword";

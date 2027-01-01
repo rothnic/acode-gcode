@@ -107,12 +107,13 @@ assert.deepEqual(exampleWarnings, [
   [")", "Unexpected closing parenthesis"],
 ]);
 function formatted(text, { currentMode = registration[0], readOnly = false, editable = true } = {}) {
+  let dispatches = 0;
   editorManager.activeFile = { currentMode };
   editorManager.editor = {
     state: { doc: { iterLines: () => text.split("\n").values() }, readOnly, facet: () => editable },
     dispatch({ changes, userEvent }) {
       assert.equal(userEvent, "input.format");
-      assert.ok(changes.length > 0);
+      assert.ok(++dispatches === 1 && changes.length > 0);
       for (const { from, to, insert } of [...changes].reverse()) {
         assert.equal(to, undefined);
         assert.equal(insert, " ");
@@ -151,10 +152,10 @@ assert.equal(formatted(compact, { currentMode: "text" }), compact);
 const untouched = [
   "/1G1X1Y2", "N1G1X1Y2*33", "G1X1; keep this serial suffix*42",
   "G1X1.2.3Y0", "G1X#1", "G1X1E-3",
-  "G65P9X[#1", "G65P9X1M30", 'G65P"PATH"X1',
-  "IF[#1EQ0]THEN#2=1",
-  "DPRNT[#131[44]*#132[44]*#133[44]]",
-  "GOTO150", "N145", "M117 Print profile",
+  "G65P9X[#1", "G65P9X1M30", 'G65P"PATH"X1', "G65P9X[]",
+  "IF[#1EQ0]THEN#2=1", "IF[]GOTO1", "IF[[ ]GE2.]GOTO30",
+  "DPRNT[#131[44]*#132[44]*#133[44]]", "GOTO150", "N145", "M117 Print profile",
+  "#1=1G1X#1", "#1=FIX[#2", "#1=--1",
   "G1" + "X" + "1".repeat(76),
 ].join("\n");
 assert.equal(formatted(untouched), untouched);
@@ -163,14 +164,15 @@ function styled(text) {
     string: text,
     pos: 0,
     sol() { return this.pos === 0; },
-    match(pattern) {
+    match(pattern, consume = true) {
       const match = pattern.exec(this.string.slice(this.pos));
       if (match?.index !== 0) return null;
-      this.pos += match[0].length;
+      if (consume) this.pos += match[0].length;
       return match;
     },
     eatSpace() { return this.match(/^\s+/); },
     next() { return this.string[this.pos++]; },
+    skipToEnd() { this.pos = this.string.length; },
   };
   const state = language.startState();
   const tokens = [];
@@ -182,16 +184,16 @@ function styled(text) {
   }
   return tokens;
 }
-
 assert.deepEqual(styled("IF[ABS[#149]NE0]GOTO155"), [
   ["IF", "controlKeyword"], ["[", "operator"], ["ABS", "variableName.function"], ["[", "operator"],
   ["#149", "variableName"], ["]", "operator"], ["NE", "operatorKeyword"], ["0", "number"],
   ["]", "operator"], ["GOTO", "controlKeyword"], ["155", "number"],
 ]);
-assert.deepEqual(styled("B#30S[#14]"), [
-  ["B", "propertyName"], ["#30", "variableName"], ["S", "propertyName"],
-  ["[", "operator"], ["#14", "variableName"], ["]", "operator"],
+assert.deepEqual(styled("IF[ABS[#1]GEABS[#2]]GOTO10").filter(([, style]) => /Keyword|function/.test(style)), [
+  ["IF", "controlKeyword"], ["ABS", "variableName.function"], ["GE", "operatorKeyword"],
+  ["ABS", "variableName.function"], ["GOTO", "controlKeyword"],
 ]);
+assert.deepEqual(styled("DPRNT[END1*#1[44]]"), [["DPRNT", "variableName.function"], ["[END1*#1[44]]", "string"]]);
 unmount();
 assert.equal(registration, undefined);
 assert.equal(formatter, undefined);

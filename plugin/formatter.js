@@ -6,8 +6,10 @@
     let depth = 0;
     for (let at = start; at < text.length; at++) {
       const ch = text[at];
-      if (ch === "[") depth++;
-      else if (ch === "]" && --depth === 0) return at + 1;
+      if (ch === "[") {
+        if (/^\[[ \t]*\]/.test(text.slice(at))) return 0;
+        depth++;
+      } else if (ch === "]" && --depth === 0) return at + 1;
       else if (ch !== "]" && !/[A-Z0-9#<>_.*+/=\t -]/i.test(ch)) return 0;
     }
     return 0;
@@ -15,6 +17,32 @@
 
   function spaceBefore(code, at, positions) {
     if (!/[ \t]/.test(code[at - 1]) && !/[ \t]/.test(code[at])) positions.push(at);
+  }
+
+  function valueEnd(code, start, macro) {
+    const bracketsAt = code[start] === "#" ? start + 1 : start;
+    if (macro && code[bracketsAt] === "[") return bracketEnd(code, bracketsAt);
+    if (!macro && code[start] === "#") return 0;
+    addressValue.lastIndex = start;
+    return addressValue.test(code) ? addressValue.lastIndex : 0;
+  }
+
+  function completeAssignment(code, start) {
+    while (start < code.length) {
+      // Allow a unary sign before a parameter, expression or function.
+      const operandAt = "+-".includes(code[start]) ? start + 1 : start;
+      if (operandAt !== start && (code[operandAt] === "+" || code[operandAt] === "-")) return false;
+      const math = macroMath.exec(code.slice(operandAt));
+      const end = math
+        ? bracketEnd(code, code.indexOf("[", operandAt + math[0].length))
+        : valueEnd(code, operandAt, true);
+      if (!end) return false;
+      const rest = code.slice(end).trimStart();
+      if (!rest || trailingComments.test(rest)) return true;
+      if (!"+-*/".includes(rest[0])) return false;
+      start = code.length - rest.slice(1).trimStart().length;
+    }
+    return false;
   }
 
   function addressSpaces(code, head) {
@@ -31,17 +59,8 @@
       const address = code[at];
       const letters = macro ? /^[A-FH-LP-Z]$/i : /^[XYZABCUVWIJKRFE]$/i;
       if (!letters.test(address) || (/^E$/i.test(address) && at === end)) return [];
-      const valueAt = at + 1;
-      const bracketsAt = code[valueAt] === "#" ? valueAt + 1 : valueAt;
-      if (macro && code[bracketsAt] === "[") {
-        end = bracketEnd(code, bracketsAt);
-        if (!end) return [];
-      } else {
-        if (!macro && code[valueAt] === "#") return [];
-        addressValue.lastIndex = valueAt;
-        if (!addressValue.test(code)) return [];
-        end = addressValue.lastIndex;
-      }
+      end = valueEnd(code, at + 1, macro);
+      if (!end) return [];
       spaceBefore(code, at, positions);
     }
     return positions;
@@ -56,6 +75,7 @@
     const words = /^[ \t]*(?:(N\d+)[ \t]*)?(G0*[0-3]|G65)(?=[ \t]*[A-Z])/i.exec(code);
     const positions = [];
     if (assignment) {
+      if (!completeAssignment(code, assignment[0].length)) return [];
       const equals = assignment[0].indexOf("=");
       spaceBefore(code, equals, positions);
       spaceBefore(code, equals + 1, positions);
